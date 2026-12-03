@@ -22,3 +22,13 @@ export function filterLog(log, query) {
     SEARCHED.some((field) => String(r[field] ?? "").toLowerCase().includes(q)),
   );
 }
+
+// The heading for a log row: "Yard · Hive", so a hive called "Rosie" in the
+// Orchard yard is not mistaken for a hive called "Orchard". Just the hive when
+// there is no yard, and just one name when the yard and hive are the same.
+export function entryTitle(r) {
+  const yard = String(r["Yard #"] ?? "").trim();
+  const hive = String(r["Hive ID"] ?? "").trim() || "Unnamed hive";
+  if (!yard || yard.toLowerCase() === hive.toLowerCase()) return hive;
+  return `${yard} · ${hive}`;
+}

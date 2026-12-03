@@ -1,6 +1,7 @@
 import { useState } from "react";
 import EntryEditor from "./EntryEditor.jsx";
 import { isAtOrAboveThreshold } from "../utils/mites.js";
+import { entryTitle } from "../utils/logView.js";
 
 // Every column formToRow() can produce, in the order we want it displayed
 // when a log entry is expanded. Empty/false values are skipped at render
@@ -81,7 +82,7 @@ export default function LogEntries({ rows, deleteEntry, updateEntry }) {
                 onClick={() => setExpandedId(isOpen ? null : r.id)}
               >
                 <span className="hive-log-title">
-                  {r["Hive ID"] || "Unnamed hive"}
+                  {entryTitle(r)}
                   <span className="hive-badge">{r["Date"] || "–"}</span>
                   {r["Initials"] && (
                     <span className="hive-badge">{r["Initials"]}</span>

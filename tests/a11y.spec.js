@@ -34,7 +34,7 @@ test("a box can be found, and filled, by its label", async ({ page }) => {
 });
 
 test("tapping a label's text puts the cursor in its box", async ({ page }) => {
-  await page.locator("label", { hasText: /^Yard #$/ }).click();
+  await page.locator("label", { hasText: /^Yard # or name$/ }).click();
   await expect(page.getByPlaceholder("e.g. Y2")).toBeFocused();
 });
 

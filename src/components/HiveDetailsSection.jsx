@@ -12,14 +12,14 @@ export default function HiveDetailsSection({
       <div className="hive-row2">
         <div className="hive-field">
           <label className="hive-label" htmlFor="field-yardNo">
-            Yard #
+            Yard # or name
           </label>
           <input
             className="hive-input"
             value={form.yardNo}
             id="field-yardNo"
             onChange={set("yardNo")}
-            placeholder="e.g. Y2"
+            placeholder="e.g. Y2 or Orchard"
           />
         </div>
         <div className="hive-field">
@@ -31,7 +31,7 @@ export default function HiveDetailsSection({
             value={form.hiveId}
             id="field-hiveId"
             onChange={set("hiveId")}
-            placeholder="e.g. H1"
+            placeholder="e.g. H1 or Rosie"
           />
           {hiveIdError && (
             <p className="hive-field-error">Hive ID is required</p>
