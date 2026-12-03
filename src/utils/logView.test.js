@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sortNewestFirst, filterLog } from "./logView.js";
+import { sortNewestFirst, filterLog, entryTitle } from "./logView.js";
 
 const row = (id, date, hive, extra = {}) => ({ id, Date: date, "Hive ID": hive, ...extra });
 
@@ -85,5 +85,30 @@ describe("searching by initials and group", () => {
 
   it("finds entries by group", () => {
     expect(filterLog(log, "pollin").map((r) => r.id)).toEqual([1]);
+  });
+});
+
+describe("entryTitle", () => {
+  it("shows the yard and the hive together", () => {
+    expect(entryTitle({ "Yard #": "Orchard", "Hive ID": "Rosie" })).toBe("Orchard · Rosie");
+    expect(entryTitle({ "Yard #": "2", "Hive ID": "3" })).toBe("2 · 3");
+  });
+
+  it("shows just the hive when there is no yard", () => {
+    expect(entryTitle({ "Hive ID": "H1" })).toBe("H1");
+    expect(entryTitle({ "Yard #": "   ", "Hive ID": "H1" })).toBe("H1");
+  });
+
+  it("trims spaces around both", () => {
+    expect(entryTitle({ "Yard #": " Y2 ", "Hive ID": " H1 " })).toBe("Y2 · H1");
+  });
+
+  it("falls back to Unnamed hive when there is no Hive ID", () => {
+    expect(entryTitle({ "Yard #": "Y2" })).toBe("Y2 · Unnamed hive");
+    expect(entryTitle({})).toBe("Unnamed hive");
+  });
+
+  it("does not repeat the name when yard and hive are the same", () => {
+    expect(entryTitle({ "Yard #": "Union", "Hive ID": "Union" })).toBe("Union");
   });
 });
