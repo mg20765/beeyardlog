@@ -58,8 +58,8 @@ function HiveDetail({
   updateEntry,
 }) {
   const rows = sortNewestFirst(
-    log.filter(
-      (r) => hiveKey(r["Yard #"], r["Hive ID"], r.Initials) === open.key,
+    log.filter((r) =>
+      open.keys.includes(hiveKey(r["Yard #"], r["Hive ID"], r.Initials)),
     ),
   );
   return (
@@ -84,7 +84,7 @@ function HiveDetail({
           <button
             type="button"
             className="hive-btn-outline hive-detail-track"
-            onClick={() => onToggleTracked(open.key)}
+            onClick={onToggleTracked}
           >
             {tracked
               ? "Don't track (call-out or on hold)"
@@ -133,9 +133,9 @@ export default function HiveStatusList({
       <HiveDetail
         open={open}
         log={log}
-        tracked={!untracked.includes(open.key)}
+        tracked={!open.keys.some((k) => untracked.includes(k))}
         onBack={() => setOpen(null)}
-        onToggleTracked={onToggleUntracked}
+        onToggleTracked={() => onToggleUntracked(open.keys)}
         deleteEntry={deleteEntry}
         updateEntry={updateEntry}
       />
@@ -157,7 +157,8 @@ export default function HiveStatusList({
   const setAside = statuses.filter((h) => !h.tracked);
   const overdue = overdueCount(statuses);
   const limitText = `${weeks(limit)}+ weeks`;
-  const openHive = (h) => setOpen({ key: h.key, label: hiveLabel(h) });
+  const openHive = (h) =>
+    setOpen({ key: h.key, keys: h.keys, label: hiveLabel(h) });
   const people = statusInitials(everyHive);
   const groupNames = statusGroups(everyHive);
 

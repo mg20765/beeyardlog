@@ -427,3 +427,92 @@ describe("filtering the hive list", () => {
     expect(statusGroups(plain)).toEqual([]);
   });
 });
+
+describe("entries with no initials join the one person who uses them", () => {
+  const today = "2026-12-17";
+
+  it("merges older no-initials entries into the one person's hive", () => {
+    const log = [
+      tagged("Wnd", "2", "2026-11-09", "", "", 1),
+      tagged("Wnd", "2", "2026-11-30", "MG", "", 2),
+    ];
+    const list = hiveStatuses(log, today);
+    expect(list).toHaveLength(1);
+    expect(list[0].initials).toBe("MG");
+    expect(list[0].lastDate).toBe("2026-11-30");
+  });
+
+  it("uses the newest date, even when the entry with no initials is newer", () => {
+    const log = [
+      tagged("Wnd", "2", "2026-11-09", "MG", "", 1),
+      tagged("Wnd", "2", "2026-12-10", "", "", 2),
+    ];
+    const list = hiveStatuses(log, today);
+    expect(list).toHaveLength(1);
+    expect(list[0].lastDate).toBe("2026-12-10");
+  });
+
+  it("takes the group from the newest entry", () => {
+    const log = [
+      tagged("Amb", "1", "2026-11-09", "", "Early sites", 1),
+      tagged("Amb", "1", "2026-12-01", "MG", "Pollination", 2),
+    ];
+    expect(hiveStatuses(log, today)[0].group).toBe("Pollination");
+  });
+
+  it("keeps no-initials entries apart when two or more people share the hive", () => {
+    const log = [
+      tagged("Amb", "7", "2026-10-01", "", "", 1),
+      tagged("Amb", "7", "2026-11-01", "MG", "", 2),
+      tagged("Amb", "7", "2026-11-02", "JB", "", 3),
+    ];
+    expect(hiveStatuses(log, today)).toHaveLength(3);
+  });
+
+  it("does not merge different hives or different sites", () => {
+    const log = [
+      tagged("Amb", "1", "2026-10-01", "", "", 1),
+      tagged("Amb", "2", "2026-11-01", "MG", "", 2),
+      tagged("Kokako", "1", "2026-11-01", "MG", "", 3),
+    ];
+    expect(hiveStatuses(log, today)).toHaveLength(3);
+  });
+
+  it("leaves a hive with no initials anywhere exactly as it was", () => {
+    const list = hiveStatuses([tagged("Amb", "1", "2026-11-01", "", "", 1)], today);
+    expect(list).toHaveLength(1);
+    expect(list[0].initials).toBe("");
+    expect(list[0].keys).toEqual(["amb|1"]);
+  });
+
+  it("remembers every entry's key, so its entries can all be found", () => {
+    const log = [tagged("Wnd", "2", "2026-11-09", "", "", 1), tagged("Wnd", "2", "2026-11-30", "MG", "", 2)];
+    expect(hiveStatuses(log, today)[0].keys.sort()).toEqual(["wnd|2", "wnd|2|mg"]);
+  });
+
+  it("keeps a hive on hold when it was put on hold before initials were used", () => {
+    const log = [tagged("Amb", "Dino", "2026-09-01", "", "", 1), tagged("Amb", "Dino", "2026-09-02", "MG", "", 2)];
+    const held = hiveStatuses(log, today, 28, ["amb|dino"]);
+    expect(held[0].tracked).toBe(false);
+    expect(held[0].overdue).toBe(false);
+    const heldNew = hiveStatuses(log, today, 28, ["amb|dino|mg"]);
+    expect(heldNew[0].tracked).toBe(false);
+    expect(hiveStatuses(log, today, 28, [])[0].tracked).toBe(true);
+  });
+});
+
+describe("toggleUntracked with every key of a merged hive", () => {
+  it("puts a hive on hold using its first key", () => {
+    expect(toggleUntracked([], ["amb|dino|mg", "amb|dino"])).toEqual(["amb|dino|mg"]);
+  });
+
+  it("takes every one of its keys off when it is tracked again", () => {
+    expect(toggleUntracked(["amb|dino", "other|1"], ["amb|dino|mg", "amb|dino"])).toEqual(["other|1"]);
+    expect(toggleUntracked(["amb|dino|mg"], ["amb|dino|mg", "amb|dino"])).toEqual([]);
+  });
+
+  it("still works with a single key", () => {
+    expect(toggleUntracked([], "a|b")).toEqual(["a|b"]);
+    expect(toggleUntracked(["a|b"], "a|b")).toEqual([]);
+  });
+});
