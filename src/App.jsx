@@ -92,8 +92,8 @@ export default function HiveLogbook() {
 
   // Hives set aside as call-outs: they stay in the list but are never overdue.
   const [untracked, setUntracked] = useState(loadUntracked);
-  const changeUntracked = (key) => {
-    const next = toggleUntracked(untracked, key);
+  const changeUntracked = (keys) => {
+    const next = toggleUntracked(untracked, keys);
     setUntracked(next);
     saveUntracked(next);
   };

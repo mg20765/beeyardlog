@@ -102,6 +102,52 @@ test.describe("initials", () => {
     await expect(page.locator(".hive-status-row")).toHaveCount(3);
   });
 
+  test("older entries with no initials join the one person who uses them", async ({ page }) => {
+    await initialsBox(page).fill("");
+    await saveEntry(page, { yard: "Wnd", hive: "2", date: "2026-10-01", initials: "" });
+    await saveEntry(page, { yard: "Wnd", hive: "2", date: "2026-11-05", initials: "MG" });
+    await hivesTab(page).click();
+    await expect(page.locator(".hive-status-row")).toHaveCount(1);
+    await expect(page.locator(".hive-status-row")).toContainText("Wnd · 2 (MG)");
+    await expect(page.locator(".hive-status-row")).toContainText("4 days ago");
+    await expect(page.locator(".hive-status-row")).not.toContainText("Due for a check");
+
+    // Tapping it shows the entries of both.
+    await page.locator(".hive-status-row").getByRole("button").click();
+    await expect(page.locator(".hive-log-title")).toHaveCount(2);
+  });
+
+  test("with two people on a hive, entries with no initials stay apart", async ({ page }) => {
+    await initialsBox(page).fill("");
+    await saveEntry(page, { yard: "Amb", hive: "7", date: "2026-10-01", initials: "" });
+    await saveEntry(page, { yard: "Amb", hive: "7", date: "2026-11-05", initials: "MG" });
+    await saveEntry(page, { yard: "Amb", hive: "7", date: "2026-11-06", initials: "JB" });
+    await hivesTab(page).click();
+    await expect(page.locator(".hive-status-row")).toHaveCount(3);
+  });
+
+  test("a hive put on hold before initials were used stays on hold, and can be tracked again", async ({ page }) => {
+    await initialsBox(page).fill("");
+    await saveEntry(page, { yard: "Amb", hive: "Dino", date: "2026-09-01", initials: "" });
+    await hivesTab(page).click();
+    await row(page, "Dino").getByRole("button").click();
+    await page.getByRole("button", { name: "Don't track (call-out or on hold)" }).click();
+    await page.getByRole("button", { name: "Back to hives" }).click();
+    await page.getByRole("button", { name: "Log", exact: true }).click();
+
+    await saveEntry(page, { yard: "Amb", hive: "Dino", date: "2026-09-02", initials: "MG" });
+    await hivesTab(page).click();
+    await expect(page.getByText("Not tracked (call-outs and on hold)")).toBeVisible();
+    await expect(page.locator(".hive-status-row")).toHaveCount(1);
+    await expect(page.locator(".hive-status-row")).not.toContainText("Due for a check");
+
+    await row(page, "Dino").getByRole("button").click();
+    await page.getByRole("button", { name: "Track this hive again" }).click();
+    await page.getByRole("button", { name: "Back to hives" }).click();
+    await expect(page.getByText("Not tracked (call-outs and on hold)")).toHaveCount(0);
+    await expect(page.locator(".hive-status-row")).toContainText("Due for a check");
+  });
+
   test("initials can be added to an older entry from Edit details", async ({ page }) => {
     await page.locator("#field-initials").fill("");
     await saveEntry(page, { yard: "Amb", hive: "7", initials: "" });

@@ -35,6 +35,32 @@ export const hiveKey = (yard, hiveId, initials = "") => {
   return who ? `${base}|${who}` : base;
 };
 
+// Entries typed before initials were used have none. If exactly one person has
+// used initials on a hive, those older entries belong to them, so they join that
+// hive instead of showing up as a second, never-checked one. With two or more
+// people on a hive they stay apart, since it is not clear whose they are.
+function mergeUninitialled(latest) {
+  const people = new Map(); // "yard|hive" -> the keys of each person with initials
+  for (const h of latest.values()) {
+    if (!h.initials) continue;
+    const base = hiveKey(h.yard, h.hiveId);
+    if (!people.has(base)) people.set(base, []);
+    people.get(base).push(h.key);
+  }
+  for (const h of [...latest.values()]) {
+    if (h.initials) continue;
+    const owners = people.get(h.key) ?? [];
+    if (owners.length !== 1) continue;
+    const owner = latest.get(owners[0]);
+    owner.keys.push(...h.keys);
+    if (h.lastDate > owner.lastDate) {
+      owner.lastDate = h.lastDate;
+      owner.group = h.group || owner.group;
+    }
+    latest.delete(h.key);
+  }
+}
+
 // One entry per hive: its latest inspection date, days since, and whether it is
 // at or past the limit. Longest-unchecked first. Entries with no hive name or
 // no usable date are left out, as there is nothing to track.
@@ -54,7 +80,7 @@ export function hiveStatuses(log, today, limitDays = DEFAULT_LIMIT_DAYS, untrack
     const key = hiveKey(yard, hiveId, initials);
     const seen = latest.get(key);
     if (!seen || date > seen.lastDate) {
-      latest.set(key, { key, yard, hiveId, initials, group, lastDate: date });
+      latest.set(key, { key, keys: [key], yard, hiveId, initials, group, lastDate: date });
     }
     // The latest group given to each yard, for hives whose own entry has none.
     if (group) {
@@ -62,11 +88,13 @@ export function hiveStatuses(log, today, limitDays = DEFAULT_LIMIT_DAYS, untrack
       if (!known || date >= known.date) yardGroups.set(yard.toLowerCase(), { date, group });
     }
   }
+  mergeUninitialled(latest);
   return [...latest.values()]
     .map((h) => {
       // A date in the future counts as today rather than a negative number.
       const daysSince = Math.max(0, daysBetween(h.lastDate, today) ?? 0);
-      const tracked = !untracked.includes(h.key);
+      // On hold if any entry it was built from was put on hold.
+      const tracked = !h.keys.some((k) => untracked.includes(k));
       const group = h.group || yardGroups.get(h.yard.toLowerCase())?.group || "";
       return { ...h, group, daysSince, tracked, overdue: tracked && daysSince >= limitDays };
     })
@@ -112,8 +140,12 @@ export function saveLimitDays(days, storage = browserStorage()) {
 // the phone, apart from the inspection records.
 const UNTRACKED_KEY = "hive-untracked";
 
-export const toggleUntracked = (list, key) =>
-  list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+// Puts a hive on hold, or tracks it again. A merged hive has several keys; it is
+// tracked again by removing all of them, and put on hold using its first.
+export function toggleUntracked(list, keys) {
+  const all = Array.isArray(keys) ? keys : [keys];
+  return all.some((k) => list.includes(k)) ? list.filter((k) => !all.includes(k)) : [...list, all[0]];
+}
 
 export function loadUntracked(storage = browserStorage()) {
   try {
