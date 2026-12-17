@@ -216,21 +216,21 @@ export default function useHiveLog() {
     if (key === "hiveId") setHiveIdError(false);
     setInputProblems(null);
     const value = e && e.target !== undefined ? e.target.value : e;
-    setForm((f) => ({
-      ...f,
-      [key]: value,
-      // The group follows the yard, unless you typed one yourself.
-      ...(key === "yardNo"
-        ? {
-            group: nextGroup({
-              prevGroup: f.group,
-              prevYard: f.yardNo,
-              newYard: value,
-              log,
-            }),
-          }
-        : {}),
-    }));
+    setForm((f) => {
+      const next = { ...f, [key]: value };
+      // The group follows the hive (and its site), unless you chose or typed one.
+      if (key === "yardNo" || key === "hiveId") {
+        next.group = nextGroup({
+          prevGroup: f.group,
+          prevYard: f.yardNo,
+          prevHive: f.hiveId,
+          newYard: next.yardNo,
+          newHive: next.hiveId,
+          log,
+        });
+      }
+      return next;
+    });
   };
 
   const setCheck = (key) => (e) => {
