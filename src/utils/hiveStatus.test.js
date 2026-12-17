@@ -516,3 +516,28 @@ describe("toggleUntracked with every key of a merged hive", () => {
     expect(toggleUntracked(["a|b"], "a|b")).toEqual([]);
   });
 });
+
+describe("No group is a choice, not a missing group", () => {
+  const today = "2026-12-17";
+
+  it("a hive marked No group does not borrow its site's group", () => {
+    const log = [
+      tagged("Amb", "1", "2026-11-01", "", "Pollination", 1),
+      tagged("Amb", "2", "2026-11-02", "", "No group", 2),
+    ];
+    const list = hiveStatuses(log, today);
+    expect(list.find((h) => h.hiveId === "2").group).toBe("No group");
+  });
+
+  it("a site marked only No group gives no group to hives that have none", () => {
+    const log = [tagged("Amb", "1", "2026-11-01", "", "", 1), tagged("Amb", "2", "2026-11-02", "", "No group", 2)];
+    expect(hiveStatuses(log, today).find((h) => h.hiveId === "1").group).toBe("");
+  });
+
+  it("No group can be filtered for like any other group", () => {
+    const log = [tagged("Amb", "1", "2026-11-01", "", "No group", 1), tagged("Amb", "2", "2026-11-01", "", "Pollination", 2)];
+    const list = hiveStatuses(log, today);
+    expect(statusGroups(list)).toEqual(["No group", "Pollination"]);
+    expect(filterStatuses(list, { group: "No group" })).toHaveLength(1);
+  });
+});

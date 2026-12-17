@@ -4,6 +4,8 @@
 // two hives. Only saved inspections count; a half-filled draft lives outside
 // the log, so it never makes a hive look checked.
 
+import { NO_GROUP } from "./groups.js";
+
 export const DEFAULT_LIMIT_DAYS = 28;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -83,7 +85,7 @@ export function hiveStatuses(log, today, limitDays = DEFAULT_LIMIT_DAYS, untrack
       latest.set(key, { key, keys: [key], yard, hiveId, initials, group, lastDate: date });
     }
     // The latest group given to each yard, for hives whose own entry has none.
-    if (group) {
+    if (group && group.toLowerCase() !== NO_GROUP.toLowerCase()) {
       const known = yardGroups.get(yard.toLowerCase());
       if (!known || date >= known.date) yardGroups.set(yard.toLowerCase(), { date, group });
     }

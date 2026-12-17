@@ -913,3 +913,59 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+/* Buttons to tap instead of typing, under the Site, Hive, Initials and Group boxes. */
+.hive-chips-block {
+  margin: 0 0 10px;
+}
+
+.hive-chips-caption {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--label);
+}
+
+.hive-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hive-chip {
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1px solid var(--green);
+  border-radius: 24px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.hive-chip--on {
+  background: var(--green);
+  color: #fff;
+  font-weight: 600;
+}
+
+.hive-did-you-mean {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff4d6;
+  color: #6b4a00;
+  font-size: 14px;
+}
+
+.hive-did-you-mean .hive-chip {
+  margin-left: 4px;
+  border-color: #6b4a00;
+}
+
+@media (min-width: 768px) and (min-height: 600px) and (pointer: coarse) {
+  .hive-chip {
+    min-height: 60px;
+    font-size: 17px;
+  }
+}

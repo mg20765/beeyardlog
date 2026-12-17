@@ -189,6 +189,7 @@ export default function HiveLogbook() {
               set={set}
               hiveIdError={hiveIdError}
               groups={groups}
+              log={log}
             />
             <WeatherSection form={form} set={set} />
             <ConditionSection form={form} set={set} />
