@@ -340,6 +340,36 @@ export default function useHiveLog() {
 
   // Saves corrections to a saved entry's typed fields. Returns null if it
   // worked, or a message saying why not.
+  // Saves a batch of changes from the Tidy names screen, one entry at a time.
+  // Returns how many entries were changed. An entry deleted in another window is
+  // skipped rather than brought back.
+  const applyChanges = async (plan) => {
+    const saved = new Map();
+    for (const { id, after } of plan) {
+      try {
+        await updateInspection(after);
+        saved.set(id, after);
+      } catch (err) {
+        if (!(err instanceof EntryGoneError))
+          console.warn("Could not update inspection:", err);
+      }
+    }
+    if (saved.size === 0) return 0;
+    setLog((prev) => prev.map((r) => saved.get(r.id) ?? r));
+    tellOtherCopies();
+    // The backup file still holds the old version of every entry it already has.
+    const inBackup = [...saved.keys()].filter(
+      (id) => id <= lastBackupId,
+    ).length;
+    if (inBackup > 0) {
+      const count = editsSinceBackup + inBackup;
+      setEditsSinceBackup(count);
+      writeSavedNumber(EDITS_SINCE_BACKUP_KEY, count);
+    }
+    if (saved.size < plan.length) refreshRef.current?.();
+    return saved.size;
+  };
+
   const updateEntry = async (id, edits) => {
     const current = log.find((r) => r.id === id);
     if (!current) {
@@ -457,6 +487,7 @@ export default function useHiveLog() {
     discardDraft,
     deleteEntry,
     updateEntry,
+    applyChanges,
     clearLog,
     exportAll,
     groups: groupSuggestions(log),

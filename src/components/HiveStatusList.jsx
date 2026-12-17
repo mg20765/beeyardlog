@@ -123,6 +123,7 @@ export default function HiveStatusList({
   onFiltersChange,
   deleteEntry,
   updateEntry,
+  onTidy,
 }) {
   const [open, setOpen] = useState(null); // { key, label } of the hive being looked at
   const everyHive = hiveStatuses(log, todayLocal(), limit, untracked);
@@ -273,6 +274,16 @@ export default function HiveStatusList({
           </ul>
         </>
       )}
+      <button
+        type="button"
+        className="hive-btn-outline hive-tidy-open"
+        onClick={onTidy}
+      >
+        Tidy names
+      </button>
+      <p className="hive-btn-hint">
+        Fix a typo in a site, hive, initials or group across all your entries.
+      </p>
     </div>
   );
 }

@@ -18,6 +18,8 @@ import ExpiryDates, { ExpiryBanner } from "./components/ExpiryDates.jsx";
 import ViewTabs from "./components/ViewTabs.jsx";
 import BackupCard from "./components/BackupCard.jsx";
 import UpdateBanner from "./components/UpdateBanner.jsx";
+import TidyNames from "./components/TidyNames.jsx";
+import { remapUntracked } from "./utils/tidy.js";
 import useUpdateAvailable from "./hooks/useUpdateAvailable.js";
 import { loadExpiry, saveExpiry } from "./utils/expiry.js";
 import { backupStatus, storageProtection } from "./utils/backupStatus.js";
@@ -64,6 +66,7 @@ export default function HiveLogbook() {
     discardDraft,
     deleteEntry,
     updateEntry,
+    applyChanges,
     clearLog,
     exportAll,
     lastBackupDate,
@@ -111,6 +114,19 @@ export default function HiveLogbook() {
   // A newer version of the app is online.
   const updateAvailable = useUpdateAvailable();
 
+  // Saves the changes from Tidy names, and moves any hive put on hold to its new
+  // name so it stays on hold.
+  const applyTidy = async (plan) => {
+    const before = log;
+    const changed = await applyChanges(plan);
+    if (changed > 0) {
+      const next = remapUntracked(untracked, plan, before);
+      setUntracked(next);
+      saveUntracked(next);
+    }
+    return changed;
+  };
+
   const overdue = overdueCount(
     hiveStatuses(log, todayLocal(), limit, untracked),
   );
@@ -147,7 +163,11 @@ export default function HiveLogbook() {
 
       <ExpiryBanner expiry={expiry} />
 
-      <ViewTabs view={view} onChange={setView} overdue={overdue} />
+      <ViewTabs
+        view={view === "tidy" ? "hives" : view}
+        onChange={setView}
+        overdue={overdue}
+      />
 
       {view === "hives" && (
         <HiveStatusList
@@ -162,6 +182,17 @@ export default function HiveLogbook() {
           onFiltersChange={setHiveFilters}
           deleteEntry={deleteEntry}
           updateEntry={updateEntry}
+          onTidy={() => setView("tidy")}
+        />
+      )}
+
+      {view === "tidy" && (
+        <TidyNames
+          log={log}
+          onApply={applyTidy}
+          onBack={() => setView("hives")}
+          saveStatus={saveStatus}
+          onBackup={backupToFile}
         />
       )}
 

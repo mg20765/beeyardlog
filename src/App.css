@@ -969,3 +969,38 @@
     font-size: 17px;
   }
 }
+
+/* The Tidy names screen. */
+.hive-tidy-title {
+  margin: 12px 0 8px;
+  font-size: 18px;
+  color: var(--green);
+}
+
+.hive-tidy-section {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--badge-bg);
+}
+
+.hive-tidy-preview {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--badge-bg);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hive-tidy-done {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #eaf6ee;
+  color: #1d5c32;
+  font-weight: 700;
+}
+
+.hive-tidy-open {
+  margin-top: 12px;
+}
