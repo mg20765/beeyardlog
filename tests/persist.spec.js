@@ -26,6 +26,8 @@ async function saveEntry(page, hiveId) {
   await page.getByPlaceholder("e.g. H1").fill(hiveId);
   await page.getByRole("button", { name: "+ Add to log" }).click();
   await page.getByRole("button", { name: "Add anyway" }).click();
+  // Wait for the form to reset, so the next step cannot be wiped by it.
+  await expect(page.locator("#field-hiveId")).toHaveValue("");
   await expect(
     page.locator(".hive-log-title", { hasText: hiveId }),
   ).toBeVisible();
