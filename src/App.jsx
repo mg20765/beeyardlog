@@ -19,6 +19,8 @@ import ViewTabs from "./components/ViewTabs.jsx";
 import BackupCard from "./components/BackupCard.jsx";
 import UpdateBanner from "./components/UpdateBanner.jsx";
 import TidyNames from "./components/TidyNames.jsx";
+import AppearanceChoice from "./components/AppearanceChoice.jsx";
+import { applyTheme, loadTheme, saveTheme } from "./utils/theme.js";
 import { remapUntracked } from "./utils/tidy.js";
 import useUpdateAvailable from "./hooks/useUpdateAvailable.js";
 import { loadExpiry, saveExpiry } from "./utils/expiry.js";
@@ -105,6 +107,14 @@ export default function HiveLogbook() {
   const [hiveFilters, setHiveFilters] = useState({ initials: "", group: "" });
 
   // Whether the Hives view lists only the hives that are due.
+  // Light, dark, or following the phone. The page is marked as soon as it changes.
+  const [theme, setTheme] = useState(loadTheme);
+  const changeTheme = (next) => {
+    setTheme(next);
+    saveTheme(next);
+    applyTheme(next);
+  };
+
   const [onlyDue, setOnlyDue] = useState(loadOnlyDue);
   const changeOnlyDue = (on) => {
     setOnlyDue(on);
@@ -198,6 +208,7 @@ export default function HiveLogbook() {
 
       {view === "gear" && (
         <>
+          <AppearanceChoice theme={theme} onChange={changeTheme} />
           <ExpiryDates expiry={expiry} onChange={changeExpiry} />
           <GearList epipen={expiry.epipen.has} />
         </>
