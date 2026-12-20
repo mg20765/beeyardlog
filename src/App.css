@@ -29,6 +29,13 @@
   --info-bg: #e6f0fb;
   --info-border: #b4cdea;
   --info-text: #1a4d7a;
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-p1: #86b6ef;
+  --chart-p2: #3987e5;
+  --chart-p3: #184f95;
+  --chart-crit: #d03b3b;
+  --chart-grid: #e8e5df;
 }
 
 /* Dark mode: follows the phone unless Light was chosen in the Gear view. */
@@ -59,6 +66,13 @@
     --info-bg: #11283f;
     --info-border: #2c5b8a;
     --info-text: #b1d3f4;
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-p1: #184f95;
+    --chart-p2: #3987e5;
+    --chart-p3: #9ec5f4;
+    --chart-crit: #e5564b;
+    --chart-grid: #36342c;
   }
 
   :root:not([data-theme="light"]) body {
@@ -93,6 +107,13 @@
   --info-bg: #11283f;
   --info-border: #2c5b8a;
   --info-text: #b1d3f4;
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-p1: #184f95;
+  --chart-p2: #3987e5;
+  --chart-p3: #9ec5f4;
+  --chart-crit: #e5564b;
+  --chart-grid: #36342c;
 }
 
 :root[data-theme="dark"] body {
@@ -1085,4 +1106,157 @@
 
 .hive-tidy-open {
   margin-top: 12px;
+}
+
+/* ── Season graphs ──────────────────────────────── */
+
+.hive-season-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.hive-season-filter .hive-input {
+  min-height: 44px;
+}
+
+.hive-chart {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.hive-chart__title {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.hive-chart__caption,
+.hive-chart__readout {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.hive-chart__readout {
+  min-height: 2.6em;
+  margin: 0.4rem 0 0.5rem;
+  color: var(--text);
+}
+
+.hive-chart__empty {
+  margin: 0.5rem 0;
+  color: var(--muted);
+}
+
+.hive-chart__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  list-style: none;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.hive-swatch {
+  vertical-align: -1px;
+}
+
+.hive-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hive-chart__grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.hive-chart__tick {
+  fill: var(--muted);
+  font-size: 10px;
+  font-family: var(--font);
+}
+
+.hive-chart__hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.hive-chart__hit:hover,
+.hive-chart__hit:focus {
+  fill: var(--text);
+  fill-opacity: 0.08;
+  outline: none;
+}
+
+.hive-chart__hit:focus-visible {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.hive-fill-c1 { fill: var(--chart-1); }
+.hive-fill-c2 { fill: var(--chart-2); }
+.hive-fill-p1 { fill: var(--chart-p1); }
+.hive-fill-p2 { fill: var(--chart-p2); }
+.hive-fill-p3 { fill: var(--chart-p3); }
+.hive-fill-crit { fill: var(--chart-crit); }
+.hive-stroke-c1 { stroke: var(--chart-1); }
+
+.hive-seg {
+  stroke: var(--card-bg);
+  stroke-width: 2;
+}
+
+.hive-dot {
+  stroke: var(--card-bg);
+  stroke-width: 2;
+}
+
+.hive-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.hive-threshold {
+  stroke: var(--chart-crit);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.hive-threshold-label {
+  fill: var(--text);
+  font-size: 10px;
+  font-family: var(--font);
+}
+
+.hive-chart__table summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.hive-chart__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.hive-chart__table th,
+.hive-chart__table td {
+  text-align: left;
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--border);
 }

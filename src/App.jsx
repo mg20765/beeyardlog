@@ -13,6 +13,7 @@ import ExtractionSection from "./components/ExtractionSection.jsx";
 import NotesSection from "./components/NotesSection.jsx";
 import InspectionLog from "./components/InspectionLog.jsx";
 import HiveStatusList from "./components/HiveStatusList.jsx";
+import SeasonView from "./components/SeasonView.jsx";
 import GearList from "./components/GearList.jsx";
 import ExpiryDates, { ExpiryBanner } from "./components/ExpiryDates.jsx";
 import ViewTabs from "./components/ViewTabs.jsx";
@@ -205,6 +206,8 @@ export default function HiveLogbook() {
           onBackup={backupToFile}
         />
       )}
+
+      {view === "season" && <SeasonView log={log} />}
 
       {view === "gear" && (
         <>
