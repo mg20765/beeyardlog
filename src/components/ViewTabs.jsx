@@ -1,11 +1,12 @@
 const VIEWS = [
   ["log", "Log"],
   ["hives", "Hives"],
+  ["season", "Season"],
   ["gear", "Gear"],
 ];
 
-// Three buttons that pick what the page shows: the form (Log), which hives are
-// due (Hives) or the expiry dates and gear list (Gear). The Hives button
+// Four buttons that pick what the page shows: the form (Log), which hives are
+// due (Hives), the seasonal graphs (Season) or the expiry dates and gear list (Gear). The Hives button
 // carries the number of overdue hives, so it can be seen without opening it.
 export default function ViewTabs({ view, onChange, overdue }) {
   return (

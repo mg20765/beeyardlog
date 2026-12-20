@@ -99,7 +99,7 @@ test("the expiry warning stays at the top on every view", async ({ page }) => {
   }
 });
 
-test("the three buttons are big enough to tap", async ({ page }) => {
+test("the view buttons are big enough to tap", async ({ page }) => {
   for (const button of [logTab(page), hivesTab(page), gearTab(page)]) {
     expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(48);
   }
